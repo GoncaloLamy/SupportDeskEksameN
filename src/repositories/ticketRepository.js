@@ -21,4 +21,43 @@ async function create(ticketData) {
   return Ticket.create(ticketData);
 }
 
-export default { findAll, findById, findByTitle, create };
+async function assignIfFree(ticketId, employee) {
+  await connectDB();
+  const assignedAt = new Date();
+
+  return Ticket.findOneAndUpdate(
+    {
+      _id: ticketId,
+      $or: [{ assignedTo: null }, { assignedTo: { $exists: false } }],
+    },
+    {
+      $set: { assignedTo: employee.name, assignedAt },
+      $push: {
+        assignments: {
+          employeeId: employee._id,
+          employeeName: employee.name,
+          at: assignedAt,
+        },
+      },
+    },
+    { returnDocument: "after", runValidators: true },
+  );
+}
+
+async function updateStatus(ticketId, employeeName, currentStatus, status) {
+  await connectDB();
+  return Ticket.findOneAndUpdate(
+    { _id: ticketId, assignedTo: employeeName, status: currentStatus },
+    { $set: { status } },
+    { returnDocument: "after", runValidators: true },
+  );
+}
+
+export default {
+  findAll,
+  findById,
+  findByTitle,
+  create,
+  assignIfFree,
+  updateStatus,
+};
