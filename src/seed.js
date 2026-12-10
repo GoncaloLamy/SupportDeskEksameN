@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import connectDB from "./config/db.js";
+import Employee from "./models/Employee.js";
 import Ticket from "./models/Ticket.js";
 
 async function seedTickets() {
@@ -19,11 +20,18 @@ async function seedTickets() {
       description: "The employee's workstation monitor is not working.",
     },
   ]);
+
+  await Employee.deleteMany({});
+  await Employee.insertMany([
+    { name: "Ida" },
+    { name: "Noah" },
+    { name: "Mia" },
+  ]);
 }
 
 try {
   await seedTickets();
-  console.log("Tickets seeded successfully");
+  console.log("Tickets and employees seeded successfully");
 } catch (error) {
   console.error("Ticket seeding failed:", error.message);
   process.exitCode = 1;

@@ -1,22 +1,18 @@
 import express from "express";
 import router from "./routers/router.js";
+import logger from "./middleware/logger.js";
+import errorHandler from "./middleware/errorHandler.js";
+import notFound from "./middleware/notFound.js";
 
 const app = express();
 
+app.use(logger);           // first, so every request is logged
 app.use(express.json());
 app.use(express.static("public"));
 
 app.use(router);
 
-app.use((req, res) => {
-  res.status(404).json({ error: "Route not found" });
-});
+app.use(notFound);
 
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({
-    error: err.message || "Internal server error",
-  });
-});
-
+app.use(errorHandler);
 export default app;
