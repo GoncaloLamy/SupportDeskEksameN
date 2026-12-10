@@ -1,0 +1,1 @@
+Henvende dig til AGENTS.md filen nedenstående for instruktioner og regler for projektet.
